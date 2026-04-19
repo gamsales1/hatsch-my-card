@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ya Ker Pa | Hatsch</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Base Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Hatching Screen */
+        #hatch-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease-out, visibility 0.8s;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .egg {
+            font-size: 120px;
+            user-select: none;
+            transition: transform 0.1s ease;
+            display: inline-block;
+        }
+
+        .hatch-instruction {
+            margin-top: 20px;
+            font-weight: 600;
+            color: #b7791f;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+
+        .shake {
+            animation: shake 0.2s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0) rotate(-2deg); }
+            20%, 80% { transform: translate3d(2px, 0, 0) rotate(2deg); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0) rotate(-4deg); }
+            40%, 60% { transform: translate3d(4px, 0, 0) rotate(4deg); }
+        }
+
+        /* Business Card Layout (hidden initially) */
+        #main-content {
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+            opacity: 0;
+            transition: opacity 1s ease-in;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 20px;
+            text-align: left;
+            border-width: 2px;
+            border-style: solid;
+            transition: transform 0.2s ease;
+        }
+
+        .org-name {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .job-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Color Themes */
+        .purple-card { border-color: #6b46c1; }
+        .purple-card .org-name { color: #805ad5; }
+        .purple-card .job-title { color: #553c9a; }
+        .purple-card .btn-email { background: #553c9a; color: white; }
+
+        .green-card { border-color: #48bb78; }
+        .green-card .org-name { color: #38a169; }
+        .green-card .job-title { color: #276749; }
+        .green-card .btn-email { background: #2f855a; color: white; }
+
+        .brown-card { border-color: #b7791f; }
+        .brown-card .org-name { color: #d69e2e; }
+        .brown-card .job-title { color: #975a16; }
+        .brown-card .btn-email { background: #b7791f; color: white; }
+        .brown-card .btn-web { border: 1px solid #b7791f; color: #b7791f; }
+
+        .social-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 30px 0;
+            text-decoration: none;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .social-link i { color: #ff0000; font-size: 1.5rem; }
+
+        .badges {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: #f0f0f0;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            color: #4a5568;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="hatch-screen" onclick="hatchEgg()">
+        <div id="egg-icon" class="egg">🥚</div>
+        <p class="hatch-instruction">Tap to Hatch</p>
+    </div>
+
+    <audio id="crack-sound" src="https://www.soundjay.com/misc/sounds/egg-crack-01.mp3" preload="auto"></audio>
+
+    <div id="main-content">
+        <div class="container">
+            <div class="header">
+                <h1>Ya Ker Pa</h1>
+                <p>Social Worker · Mental Health Counsellor · Content Creator</p>
+            </div>
+
+            <div class="card purple-card">
+                <span class="org-name">Big Brothers Big Sisters Australia</span>
+                <span class="job-title">Mentoring Coordinator</span>
+                <div class="button-group">
+                    <a href="mailto:ya-ker.pa@bbbsau.org" class="btn btn-email">
+                        <i class="fa-regular fa-envelope"></i> Email Me
+                    </a>
+                </div>
+            </div>
+
+            <div class="card green-card">
+                <span class="org-name">Allcare Community Support</span>
+                <span class="job-title">NDIS Program Coordinator</span>
+                <div class="button-group">
+                    <a href="mailto:ya-ker.pa@allcaresupport.org.au" class="btn btn-email">
+                        <i class="fa-regular fa-envelope"></i> Email Me
+                    </a>
+                </div>
+            </div>
+
+            <div class="card brown-card">
+                <span class="org-name">HATSCH</span>
+                <span class="job-title">Founder & Mental Health Counsellor</span>
+                <div class="button-group">
+                    <a href="mailto:counselling@hatsch.com.au" class="btn btn-email">
+                        <i class="fa-regular fa-envelope"></i> Email Me
+                    </a>
+                    <a href="https://hatsch.com.au" class="btn btn-web">
+                        <i class="fa-solid fa-globe"></i> Hatsch.com.au
+                    </a>
+                </div>
+            </div>
+
+            <a href="https://youtube.com/@socialworkerpa" class="social-link">
+                <i class="fa-brands fa-youtube"></i> Social Worker Pa
+            </a>
+
+            <div class="badges">
+                <div class="badge">✓ AASW Accredited</div>
+                <div class="badge">🎓 Master of Social Work</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tapCount = 0;
+        const egg = document.getElementById('egg-icon');
+        const crackSound = document.getElementById('crack-sound');
+        const hatchScreen = document.getElementById('hatch-screen');
+        const mainContent = document.getElementById('main-content');
+
+        function hatchEgg() {
+            tapCount++;
+            
+            // Play crack sound
+            crackSound.currentTime = 0;
+            crackSound.play();
+
+            // Shake effect
+            egg.classList.remove('shake');
+            void egg.offsetWidth; // Trigger reflow
+            egg.classList.add('shake');
+
+            if (tapCount === 1) {
+                egg.innerHTML = '🥚'; // Just shaking
+            } else if (tapCount === 2) {
+                egg.innerHTML = '🐣'; // Almost out
+            } else if (tapCount >= 3) {
+                egg.innerHTML = '🐥'; // Hatched!
+                
+                // Transition to main content
+                setTimeout(() => {
+                    hatchScreen.style.opacity = '0';
+                    hatchScreen.style.visibility = 'hidden';
+                    mainContent.style.opacity = '1';
+                }, 500);
+            }
+        }
+    </script>
+</body>
+</html>
